@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUNFALL TOMB — Escape Before the Sand Buries You</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#07181d;font-family:Verdana,Geneva,sans-serif;overflow:hidden;color:#fff}
+#wrap{position:relative;width:100vw;height:100vh;min-height:560px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.bar{position:absolute;left:14px;right:14px;display:flex;align-items:center;gap:10px;z-index:5}
+#top{top:12px;justify-content:space-between;pointer-events:none}
+#title{background:rgba(4,32,38,.88);border:2px solid #ffd34d;border-radius:14px;padding:9px 16px;font-weight:900;letter-spacing:.5px;font-size:22px;color:#ffe98a;text-shadow:0 2px 0 #7a4a00}
+#title small{display:block;font-size:11px;color:#bff3ec;letter-spacing:2px}
+.stats{display:flex;gap:8px}.stat{background:rgba(4,32,38,.88);border:2px solid rgba(255,211,77,.75);border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px}
+.stat span{color:#ffd34d}
+#objective{top:86px;justify-content:center;pointer-events:none}
+#objective div{background:linear-gradient(90deg,#b91c1c,#ea580c,#b91c1c);border:3px solid #fff3c4;border-radius:16px;padding:11px 22px;font-size:21px;font-weight:900;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.45);max-width:92%}
+#objective b{color:#ffe98a}
+#bottom{bottom:12px;justify-content:space-between;align-items:flex-end}
+#inv{background:rgba(4,32,38,.92);border:2px solid #ffd34d;border-radius:16px;padding:9px 12px;min-width:430px}
+#inv h3{font-size:11px;letter-spacing:2px;color:#8ef0df;margin-bottom:6px}
+#slots{display:flex;gap:7px}.slot{width:58px;height:54px;border:2px dashed rgba(255,255,255,.45);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;text-align:center;background:rgba(255,255,255,.08);padding:2px}
+.slot.full{border-style:solid;border-color:#ffd34d;background:rgba(255,211,77,.18);color:#fff7cf}.slot i{font-style:normal;font-size:23px;line-height:1}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;font-weight:900;border:2px solid #ffe98a;background:#0b4f57;color:#fff;border-radius:12px;padding:11px 14px;cursor:pointer}
+button:hover{background:#0e7c86}button:active{transform:translateY(1px)}
+#msg{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.82);border:2px solid #8ef0df;border-radius:14px;padding:10px 18px;font-size:17px;font-weight:700;max-width:76%;text-align:center}
+#panel{position:absolute;z-index:10;right:18px;top:142px;width:440px;max-height:calc(100vh - 252px);overflow:auto;background:rgba(3,28,34,.96);border:3px solid #ffd34d;border-radius:20px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#panel h2{color:#ffe98a;font-size:21px;margin-bottom:9px;white-space:nowrap}#panel p,#panel li{font-size:15px;line-height:1.45}
+#panel ul{padding-left:20px}.hidden{display:none!important}
+.mapgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.roomcard{border:2px solid #2dd4bf;border-radius:14px;padding:9px;background:rgba(45,212,191,.12);cursor:pointer}
+.roomcard.locked{opacity:.42;border-color:#64748b;cursor:default}.roomcard b{font-size:15px}.roomcard span{display:block;font-size:11.5px;color:#bff3ec;margin-top:3px;line-height:1.35}
+.dialrow{display:flex;gap:14px;justify-content:center;margin:16px 0}.dial{text-align:center}.dial .num{font-size:58px;font-weight:900;background:#fff7cf;color:#7c2d12;border-radius:16px;width:86px;padding:8px 0;border:4px solid #f59e0b}
+.dial button{width:86px;margin-top:7px;padding:7px}.keypad{display:grid;grid-template-columns:repeat(3,82px);gap:9px;justify-content:center;margin:14px 0}
+.keypad button{font-size:24px;padding:13px}#codeout{text-align:center;font-size:34px;letter-spacing:12px;font-weight:900;color:#ffe98a;min-height:42px}
+.close{float:right;padding:5px 10px}
+@media(max-width:900px){#title{font-size:16px}.stat{font-size:12px;padding:6px}#objective div{font-size:15px}#inv{min-width:0}.slot{width:42px;height:44px}#panel{width:92vw;right:4vw}}
+</style></head><body>
+<div id="wrap">
+<canvas id="scene" width="1280" height="720" aria-label="Sunfall Tomb escape room game"></canvas>
+<div class="bar" id="top"><div id="title">☀ SUNFALL TOMB<small>ESCAPE BEFORE THE SAND BURIES YOU ALIVE</small></div>
+<div class="stats"><div class="stat">⏱ <span id="timer">12:00</span></div><div class="stat">★ <span id="score">0</span></div><div class="stat">CHAMBER <span id="chamber">1/6</span></div><div class="stat">PUZZLE <span id="puzzle">1/18</span></div></div></div>
+<div class="bar" id="objective"><div id="objectiveText"></div></div>
+<div id="msg">Sand is pouring in! Click the glowing sun-disc — now!</div>
+<div id="panel" class="hidden"></div>
+<div class="bar" id="bottom">
+<div id="inv"><h3>🎒 INVENTORY — FOUND ITEMS</h3><div id="slots"></div></div>
+<div class="btns"><button id="btnMap">🗺 MAP [M]</button><button id="btnJournal">📓 CLUES [J]</button><button id="btnHint">💡 HINT −150 [H]</button><button id="btnPause">⏸ PAUSE</button><button id="btnSound">🔊 SOUND</button><button id="btnRestart">↻ RESTART</button></div>
+</div></div>
+<script src="src/rooms.js"></script><script src="src/puzzles.js"></script><script src="src/inventory.js"></script>
+<script src="src/clue-journal.js"></script><script src="src/endings.js"></script><script src="src/audio.js"></script>
+<script src="src/render.js"></script><script src="src/main.js"></script>
+</body></html>
